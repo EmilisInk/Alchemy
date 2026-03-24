@@ -7,8 +7,18 @@ public class MixingElement : MonoBehaviour
     public ElementData data;
     public GameObject elementPrefab;
 
-    private RectTransform rectTransform;
+    [HideInInspector]
+    public RectTransform rectTransform;
 
+    private void Awake()
+    {
+        rectTransform = GetComponent<RectTransform>();
+    }
+
+    private void Update()
+    {
+        checkOverlap();
+    }
     Rect getWorldRect(RectTransform rt)
     {
         var corners = new Vector3[4];
@@ -29,11 +39,6 @@ public class MixingElement : MonoBehaviour
         return a.Overlaps(b);
     }
 
-    private void Start()
-    {
-        rectTransform = GetComponent<RectTransform>();
-    }
-
     void checkOverlap()
     {
         //todo: optimize
@@ -43,7 +48,7 @@ public class MixingElement : MonoBehaviour
         {
             if (other == this) continue;
 
-            if (IsOverlapping(other))
+            if (other != null && IsOverlapping(other))
             {
                 var result = RecipeManager.instance.GetResult(data, other.data);
 
@@ -61,11 +66,14 @@ public class MixingElement : MonoBehaviour
     private void CreateResult(ElementData result)
     {
         var newElement = Instantiate(elementPrefab, transform.parent);
+
+
+        newElement.GetComponent<UnityEngine.UI.Image>().sprite = result.icon;
+        newElement.name = result.elementName;
+
         var drag = newElement.GetComponent<DraggableElement>();
         drag.data = result;
         var mixer = newElement.GetComponent<MixingElement>();
         mixer.data = result;
-
-        newElement.GetComponent<UnityEngine.UI.Image>().sprite = data.icon;
     }
 }
